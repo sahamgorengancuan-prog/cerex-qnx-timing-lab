@@ -2,7 +2,7 @@
 
 A prototype host/target tool for teams verifying timing-sensitive software on QNX. A small probe runs a periodic workload and records wake-up lateness. The host-side reporter identifies deadline-budget misses, locates a known injected delay, and generates a JSON result that can be compared across repeated runs.
 
-Entry for the QNX Global Hackathon, category Developer Tooling & Host Tools. Demo video (2:14): https://youtu.be/VIDEO_ID_PLACEHOLDER
+Entry for the QNX Global Hackathon, category Developer Tooling & Host Tools. Demo video (2:14): https://youtu.be/1DRIsH9zK7I
 
 ## Why: the problem
 
@@ -146,7 +146,7 @@ Raw captures kept in the repo: attempt 0, pair 01 (first conclusive), pair 04 (w
 
 Category: Developer Tooling & Host Tools (QNX Global Hackathon). The QNX SDP 8.0 install, the QEMU guest image and the licence steps were done by an AI agent (Claude Code) on the owner's VPS; the owner confirmed the QNX account login, EULA and licence steps and holds the licence. The recorded mission (build, guest check, captures, analysis, summary) was run by CereX core agents. The 14-pair table and the noise runs come from the earlier scripted runs in `tools/qnx-qemu/`.
 
-Demo video (2:14): https://youtu.be/VIDEO_ID_PLACEHOLDER
+Demo video (2:14): https://youtu.be/1DRIsH9zK7I
 
 ## References
 
