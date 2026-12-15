@@ -2,6 +2,67 @@
 
 A prototype host/target tool for teams verifying timing-sensitive software on QNX. A small probe runs a periodic workload and records wake-up lateness. The host-side reporter identifies deadline-budget misses, locates a known injected delay, and generates a JSON result that can be compared across repeated runs.
 
+Entry for the QNX Global Hackathon, category Developer Tooling & Host Tools. Demo video (2:39): https://youtu.be/de4jnTx53g8
+
+## Why: the problem
+
+Checking timing on QNX is slow and manual. Someone cross-builds with `qcc`, boots a target, runs a probe, copies the captures back and compares them by hand. A pass on a development PC is easy to mistake for a pass on the target.
+
+## CereX in one picture
+
+CereX turns a chat LLM (ChatGPT or Claude) into a team of desktop agents. CereX has no model of its own.
+
+```
+your LLM (the brain) --MCP--> CereX Cloud (device registry, agent ownership, log)
+                                   |  outbound connection from your PC
+                                   v
+                          CereX PC agent
+                           doctor        read-only CPU/RAM/GPU/disk check -> recommended number of agents
+                           orchestrator  resource-aware graph of agents
+                           executor      one process per agent
+                           sandbox       allowlisted programs only, no arbitrary shell, CPU/RAM/time caps,
+                                         private workspace per agent
+                           bus           messages between agents + a shared handoff folder
+```
+
+The owner opts in and every action is logged. CereX core is a separate developer prototype (private repository). This repository is the QNX use case plus the evidence from running it.
+
+## The QNX use case: four stages
+
+| Stage | What happens | Who ran it in the demo |
+| --- | --- | --- |
+| 1 Build | `make qnx` cross-compiles the probe with qcc 12.2.0 for QNX SDP 8.0 | Real run by an AI agent (Claude Code) on the owner's VPS |
+| 2 Run | Boot a QNX 8.0 x86_64 guest in QEMU, ssh in, run the baseline and an 80 ms injected capture | Real run by the same AI agent |
+| 3 Analyse | `report.py --require-qnx` finds the first budget miss and checks the QNX evidence | Real run by **CereX core agents** (5 agents, allowlisted `python3`), see [`evidence/cerex-run/`](evidence/cerex-run/) |
+| 4 Summarise | One agent collects the verdicts | CereX core, same run |
+
+Next: allowlist `qcc` and `qemu` in the CereX sandbox so CereX agents run stages 1 and 2 as well. That has not been done.
+
+The CereX run was started from the CereX core command line (`python -m cerex_core run`) with a placeholder LLM owner. In normal use the owner's LLM sends the same mission through MCP. `evidence/cerex-run/make_mission.py` regenerates the mission file and `cerex-run-output.json` is the real output (verdicts: attempt 0 `inconclusive`, demo run `injection_detected`, pair 01 `injection_detected`, pair 04 `inconclusive`). On the small machine used for the run the doctor recommended one worker, so the agents ran one after another.
+
+## What this gives a QNX team
+
+- Repeatable: the same loop and parameters every time, not hand-copied captures.
+- Evidence: each verdict carries SHA-256 digests of the inputs and the QNX marker, and weak data is reported as `inconclusive`, not as a pass.
+- Safe on a developer PC: agents run only allowlisted programs in a sandbox with resource caps, and the doctor sizes the number of agents to the machine.
+- Works with the LLM you already use.
+
+## Demo video structure (2:39)
+
+| Time | Content |
+| --- | --- |
+| 0:00 | The problem |
+| 0:12 | CereX architecture, animated |
+| 0:37 | The QNX workflow, with real / next labels |
+| 0:55 | How the detection works, with the real data |
+| 1:14 | Real footage: qcc build, QNX 8.0 guest boot, ssh, injected delay detected, 14 pairs |
+| 1:59 | Real CereX core run on the captures |
+| 2:18 | Results, benefits, what is next |
+
+Source of the animated scenes: [`video/scenes.html`](video/scenes.html). Build scripts: [`video/render.py`](video/render.py) (frame-by-frame render with headless Chrome) and [`video/compose.py`](video/compose.py) (real footage, captions, cross-fades).
+
+## The tool
+
 ## Validate the host path
 
 Requires a C11 compiler, Make and Python 3. No package installation is needed.
@@ -65,7 +126,7 @@ The scripts take their paths from environment variables and contain no keys or c
 
 3. **Fixed parameters.** Budget 30 ms, injected delay 80 ms at sample 8, 20 samples at 10 ms. They were chosen from the noise runs and not tuned per pair.
 4. **14 baseline/injected pairs on the same guest: 10 `injection_detected`, 4 `inconclusive`.** The four inconclusive pairs (03, 04, 09, 13) are the ones where the baseline run alone exceeded the 30 ms budget because of host noise. The reporter treats those as invalid experiments instead of detections. Every pair is listed in [`evidence/qnx-8-qemu-tcg/pairs/attempts.tsv`](evidence/qnx-8-qemu-tcg/pairs/attempts.tsv), including the failures.
-5. **Demo run.** The pair shown in the demo video is in `evidence/qnx-8-qemu-tcg/demo-run/` (`injection_detected`, observed first miss at sample 8, baseline max 3.57 ms).
+5. **Demo run.** The pair shown in the demo video is in `evidence/qnx-8-qemu-tcg/demo-run/` (`injection_detected`, observed first miss at sample 8, baseline max 6.93 ms).
 
 Raw captures kept in the repo: attempt 0, pair 01 (first conclusive), pair 04 (worst inconclusive), the demo run, and the noise summary with SHA-256 digests of the raw noise files. The remaining pairs are summarised in `attempts.tsv`. Each captured `*.jsonl` can be re-run through `report.py` and must reproduce the recorded result.
 
@@ -77,9 +138,9 @@ Raw captures kept in the repo: attempt 0, pair 01 (first conclusive), pair 04 (w
 
 ## Hackathon entry
 
-Category: Developer Tooling & Host Tools (QNX Global Hackathon). The build, boot, capture and report steps were driven by an AI agent (Claude Code) on the owner's VPS. The owner confirmed the QNX account login, EULA and licence steps and holds the licence.
+Category: Developer Tooling & Host Tools (QNX Global Hackathon). The build, boot and capture steps (stages 1 and 2) were driven by an AI agent (Claude Code) on the owner's VPS. The analysis stage (3 and 4) was run by CereX core agents. The owner confirmed the QNX account login, EULA and licence steps and holds the licence.
 
-Demo video (1:47, real footage of the build and run on QNX 8.0): https://youtu.be/RKipLSCzNU8
+Demo video (2:39: animated CereX architecture, real QNX 8.0 build and run, real CereX run): https://youtu.be/de4jnTx53g8
 
 ## References
 
