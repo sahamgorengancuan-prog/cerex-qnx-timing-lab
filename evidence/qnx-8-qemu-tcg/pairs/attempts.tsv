@@ -1,0 +1,15 @@
+pair	time	exit	result	expected_first_miss	observed_first_miss	baseline_max_us	baseline_misses
+01	14:31:30	0	injection_detected	8	8	28038.331	0
+02	14:31:34	0	injection_detected	8	8	7634.667	0
+03	14:31:40	1	inconclusive	8	8	37599.354	1
+04	14:31:45	1	inconclusive	8	8	245329.939	4
+05	14:31:50	0	injection_detected	8	8	6060.93	0
+06	14:31:56	0	injection_detected	8	8	7331.785	0
+07	14:32:02	0	injection_detected	8	8	2382.394	0
+08	14:32:09	0	injection_detected	8	8	13155.853	0
+09	14:32:16	1	inconclusive	8	8	94415.803	2
+10	14:32:21	0	injection_detected	8	8	5226.499	0
+11	14:32:27	0	injection_detected	8	8	5646.66	0
+12	14:32:33	0	injection_detected	8	8	6243.411	0
+13	14:32:37	1	inconclusive	8	8	39092.789	1
+14	14:32:43	0	injection_detected	8	8	18540.201	0

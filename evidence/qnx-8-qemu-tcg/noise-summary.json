@@ -1,0 +1,32 @@
+{
+  "description": "3 baseline-only runs of 200 samples @ 10 ms on the QNX 8.0 guest (QEMU TCG, no KVM, busy host) used to choose the 30 ms budget. Raw files are kept on the capture machine; digests below identify them.",
+  "runs": [
+    {
+      "run": 1,
+      "samples": 200,
+      "p50_us": 2003,
+      "p95_us": 17022,
+      "p99_us": 40479,
+      "max_us": 50406,
+      "sha256": "7bdac50ec09720421ba88afb45d3a686412767bfea9269f51b0a435d84687dd0"
+    },
+    {
+      "run": 2,
+      "samples": 200,
+      "p50_us": 1610,
+      "p95_us": 15724,
+      "p99_us": 41523,
+      "max_us": 51445,
+      "sha256": "b950620fa001f7d763b0b450e1416a1f23a6ba476549e597b5643629277b0dcc"
+    },
+    {
+      "run": 3,
+      "samples": 200,
+      "p50_us": 2878,
+      "p95_us": 94000,
+      "p99_us": 119571,
+      "max_us": 122105,
+      "sha256": "175f42c1e5da66b4e75754dae720e1ecbe1d27565f1dbe1ca11d6c2130537278"
+    }
+  ]
+}
