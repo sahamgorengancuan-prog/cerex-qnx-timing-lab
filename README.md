@@ -79,7 +79,7 @@ Raw captures kept in the repo: attempt 0, pair 01 (first conclusive), pair 04 (w
 
 Category: Developer Tooling & Host Tools (QNX Global Hackathon). The build, boot, capture and report steps were driven by an AI agent through CereX. The owner confirmed the QNX account login, EULA and licence steps and holds the licence.
 
-Demo video: _link added after upload._
+Demo video (1:47, real footage of the build and run on QNX 8.0): https://youtu.be/RKipLSCzNU8
 
 ## References
 
