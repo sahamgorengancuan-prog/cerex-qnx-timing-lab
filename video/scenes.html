@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1280px;height:720px;overflow:hidden;background:#0b1220;font-family:"Liberation Sans","DejaVu Sans",Arial,sans-serif;color:#e8eef9}
+#stage{position:relative;width:1280px;height:720px;overflow:hidden;background:radial-gradient(1200px 700px at 30% 0%,#13203a 0%,#0b1220 60%)}
+.scene{position:absolute;inset:0;opacity:0}
+.abs{position:absolute}
+.title{position:absolute;left:48px;top:26px;font-size:40px;font-weight:700;letter-spacing:.2px}
+.sub{color:#8fa3c4}
+.brand{position:absolute;right:40px;top:30px;font-size:18px;color:#6f84a8;letter-spacing:1px}
+.cap{position:absolute;left:0;right:0;bottom:0;height:86px;background:linear-gradient(180deg,rgba(7,12,22,0) 0%,rgba(7,12,22,.92) 45%);display:flex;align-items:flex-end;justify-content:center;padding:0 60px 18px}
+.cap span{font-size:30px;line-height:1.2;text-align:center;font-weight:600;color:#fff;text-shadow:0 2px 6px #000}
+.box{position:absolute;border-radius:16px;border:2px solid #2a3b5e;background:#111b30}
+.cx{border-color:#22d3ee;background:#0c2230}
+.qn{border-color:#fbbf24;background:#2a2110}
+.ok{border-color:#4ade80}
+.chip{position:absolute;border-radius:10px;border:1.5px solid #22d3ee;background:#0f3040;color:#cffafe;font-size:19px;font-weight:600;display:flex;align-items:center;justify-content:center;text-align:center}
+.pill{position:absolute;border-radius:999px;padding:6px 16px;font-size:19px;font-weight:700;white-space:nowrap}
+.green{background:#14532d;color:#bbf7d0;border:1.5px solid #4ade80}
+.cyan{background:#0e3a4a;color:#cffafe;border:1.5px solid #22d3ee}
+.amber{background:#4a3710;color:#fde68a;border:1.5px solid #fbbf24}
+.red{background:#4c1519;color:#fecaca;border:1.5px solid #f87171}
+.gray{background:#1c2740;color:#9fb0cf;border:1.5px dashed #4a5d85}
+.t{position:absolute;white-space:nowrap}
+.mono{font-family:"Liberation Mono","DejaVu Sans Mono",monospace}
+svg{position:absolute;left:0;top:0;overflow:visible}
+</style></head><body>
+<div id="stage">
+ <div class="brand">CereX  ×  QNX 8.0</div>
+ <div id="S1" class="scene"></div><div id="S2" class="scene"></div><div id="S3" class="scene"></div>
+ <div id="S4" class="scene"></div><div id="S6" class="scene"></div><div id="S7" class="scene"></div>
+ <div class="cap" id="capbar" style="opacity:0"><span id="captext"></span></div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const ez=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+const ap=(t,t0,d=.6)=>ez(cl((t-t0)/d));
+function el(parent,cls,css,html,tag){const e=document.createElement(tag||'div');e.className=cls||'';Object.assign(e.style,css||{});if(html!==undefined)e.innerHTML=html;parent.appendChild(e);return e}
+function px(o){const r={};for(const k in o)r[k]=typeof o[k]==='number'?o[k]+'px':o[k];return r}
+function B(p,cls,x,y,w,h,html,extra){return el(p,cls,Object.assign({position:'absolute'},px({left:x,top:y,width:w,height:h}),extra||{}),html)}
+function T(p,x,y,html,size,color,extra){return el(p,'t',Object.assign(px({left:x,top:y}),{fontSize:size+'px',color:color||'#e8eef9'},extra||{}),html)}
+function svg(p,w,h){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('width',w);s.setAttribute('height',h);s.setAttribute('viewBox','0 0 '+w+' '+h);p.appendChild(s);return s}
+function sv(s,tag,attrs){const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const k in attrs)e.setAttribute(k,attrs[k]);s.appendChild(e);return e}
+function show(e,a){e.style.opacity=a}
+function slide(e,a,dx,dy){e.style.opacity=a;e.style.transform='translate('+(dx*(1-a))+'px,'+(dy*(1-a))+'px)'}
+
+/* ---------- timeline (seconds) ---------- */
+const TL={S1:[0,12],S2:[12,38],S3:[38,56],S4:[56,76],S6:[0,20],S7:[20,40]}; // S6,S7 use their own local clock in segment C: S6 0-20, S7 20-40
+const CAPS={
+ S1:[[0.4,5.8,"A pass on your PC is not a pass on the target."],[6.2,9.6,"Timing bugs hide until you measure on the QNX target."],[9.8,12,"CereX QNX Timing Lab makes that check repeatable and honest."]],
+ S2:[[0.4,5.6,"CereX contains no model. Your own AI is the brain."],[6,10,"CereX is the hands: a small agent on your own machine."],[10.4,18.6,"It checks the PC, schedules agents, runs only allowlisted tools in a sandbox, and logs every step."],[19,26,"Your AI plans. CereX executes safely, under the owner's control."]],
+ S3:[[0.4,8.6,"One workflow, four stages, and a verdict you can check."],[9,13.4,"Shown for real in this video: stages 1 and 2 on a QNX 8.0 guest, stage 3 inside CereX."],[13.8,18,"Next: CereX agents run stages 1 and 2 as well (qcc and qemu on the allowlist)."]],
+ S4:[[0.4,4.8,"The probe wakes up every 10 ms and records how late each wake-up is."],[5,9.4,"We inject an 80 ms delay at sample 8."],[9.6,12.8,"The reporter finds the first budget miss at sample 8: injection detected."],[13.2,20,"If the baseline itself misses the budget (a noisy host) the verdict is inconclusive. No guessing."]],
+ S6:[[0.4,5.4,"A real run of the CereX core: one mission, five sandboxed agents."],[5.8,11.6,"Four agents analyse four real QNX 8.0 captures. The summary agent waits for all four."],[12,16.4,"The doctor recommended one worker on this machine, so the agents ran one at a time."],[16.8,20,"Every agent, exit code and message is logged."]],
+ S7:[[0.4,6,"Every attempt is published, including the four that failed."],[6.4,13.2,"What you get: a repeatable timing check, an honest verdict, an AI that stays under owner control."],[13.6,20,"Virtual QNX 8.0 guest (QEMU, no KVM): the numbers are not hardware latency."]]
+};
+
+/* ---------- S1 hook ---------- */
+(function(){const p=$('#S1');
+ const h=T(p,0,92,'A pass on your PC<br>is not a pass on the target.',54,'#fff',{width:'1280px',textAlign:'center',fontWeight:700,whiteSpace:'normal',lineHeight:'62px'});
+ const pc=B(p,'box ok',150,260,330,210,'');
+ T(pc,28,22,'Dev PC',30,'#bbf7d0',{fontWeight:700});
+ T(pc,28,76,'unit tests<br>timing check',26,'#9fb0cf',{whiteSpace:'normal'});
+ const okp=B(pc,'pill green',28,150,200,44,'tests PASS',{fontSize:'22px'});
+ B(p,'t',150,482,330,30,'same code, same result?',{textAlign:'center'}).style.cssText+=';font-size:22px;color:#8fa3c4;';
+ const tg=B(p,'box qn',800,260,330,210,'');
+ T(tg,28,22,'QNX target',30,'#fde68a',{fontWeight:700});
+ // pins
+ for(let i=0;i<6;i++){B(tg,'',20+i*50,-14,16,14,'',{background:'#fbbf24',borderRadius:'3px'});B(tg,'',20+i*50,210,16,14,'',{background:'#fbbf24',borderRadius:'3px'})}
+ const bars=[];for(let i=0;i<14;i++){bars.push(B(tg,'',30+i*20,150,12,8,'',{background:i===9?'#f87171':'#4ade80',borderRadius:'2px',top:(190-(i===9?100:14+(i%3)*4))+'px',height:(i===9?100:14+(i%3)*4)+'px'}))}
+ const miss=B(p,'pill red',800,498,330,44,'deadline missed on target',{fontSize:'22px',textAlign:'center'});
+ const arrow=T(p,520,330,'&#9654;',64,'#6f84a8');
+ const arr2=T(p,500,402,'same binary?',20,'#8fa3c4');
+ const brand=B(p,'',0,560,1280,60,'<span style="font-size:30px;font-weight:700;color:#22d3ee">CereX QNX Timing Lab</span><span style="font-size:24px;color:#8fa3c4">  &nbsp;·&nbsp; QNX Global Hackathon &nbsp;·&nbsp; Developer Tooling &amp; Host Tools</span>',{textAlign:'center'});
+ p.upd=t=>{slide(h,ap(t,.3),0,-20);slide(pc,ap(t,1.2),-40,0);slide(tg,ap(t,2),40,0);show(arrow,ap(t,2.6));show(arr2,ap(t,2.8));
+  bars.forEach((b,i)=>{show(b,ap(t,3.2+i*.12,.3))});show(miss,ap(t,5.6));
+  show(brand,ap(t,9.8,.8))};
+})();
+
+/* ---------- S2 architecture ---------- */
+(function(){const p=$('#S2');
+ T(p,48,26,'How CereX works',40,'#fff',{fontWeight:700});
+ const ai=B(p,'box',40,180,270,230,'');T(ai,24,20,'Your AI',34,'#fff',{fontWeight:700});T(ai,24,72,'ChatGPT · Claude<br>any LLM',24,'#9fb0cf',{whiteSpace:'normal',lineHeight:'30px'});
+ B(ai,'pill gray',24,160,222,38,'the brain',{fontSize:'20px',textAlign:'center'});
+ const cloud=B(p,'box cx',420,180,260,230,'');T(cloud,24,20,'CereX Cloud',32,'#cffafe',{fontWeight:700});T(cloud,24,76,'device registry<br>per-AI agent ownership<br>full activity log',20,'#9fd9e6',{whiteSpace:'normal',lineHeight:'34px'});
+ const pc=B(p,'box cx',790,120,450,395,'');T(pc,22,14,'CereX PC agent',32,'#cffafe',{fontWeight:700});T(pc,22,56,'runs on your machine',21,'#8fb9c6');
+ const names=['doctor','orchestrator','executor','sandbox','bus'];const sub=['CPU / RAM / disk','agent DAG','one process per agent','allowlist + caps','agent messages'];
+ const chips=names.map((n,i)=>{const x=22+(i%2)*212,y=98+Math.floor(i/2)*74;const c=B(pc,'chip',x,y,200,62,'<div><div>'+n+'</div><div style="font-size:15px;font-weight:400;color:#8fb9c6">'+sub[i]+'</div></div>');return c});
+ const ag=[];for(let i=0;i<4;i++){const a=B(pc,'',30+i*104,352,90,24,'CX-…-0'+(i+1),{fontSize:'15px',background:'#0b3a2a',border:'1.5px solid #4ade80',borderRadius:'12px',textAlign:'center',lineHeight:'21px',color:'#bbf7d0'});ag.push(a)}
+ // arrows
+ const s=svg(p,1280,720);
+ const l1=sv(s,'line',{x1:310,y1:295,x2:420,y2:295,stroke:'#22d3ee','stroke-width':3,'stroke-dasharray':'8 6'});
+ const l2=sv(s,'line',{x1:680,y1:295,x2:790,y2:295,stroke:'#22d3ee','stroke-width':3,'stroke-dasharray':'8 6'});
+ const lb1=T(p,318,246,'MCP<br>connector',18,'#9fd9e6',{whiteSpace:'normal',textAlign:'center',lineHeight:'20px',width:'96px'});const lb2=T(p,684,246,'outbound<br>from your PC',18,'#9fd9e6',{whiteSpace:'nowrap',textAlign:'center',lineHeight:'20px',width:'100px'});
+ const pk=sv(s,'circle',{r:11,fill:'#fbbf24',cx:320,cy:295});const pk2=sv(s,'circle',{r:11,fill:'#4ade80',cx:320,cy:295});
+ const pkl=T(p,0,0,'mission',16,'#fde68a');const pkl2=T(p,0,0,'result',16,'#bbf7d0');
+ const bens=['No arbitrary shell','CPU / RAM / time caps','Owner opt-in','Every step logged'];
+ const bc=bens.map((b,i)=>B(p,'pill cyan',60+i*295,540,270,46,b,{textAlign:'center',fontSize:'22px',lineHeight:'34px'}));
+ function lerp(a,b,u){return a+(b-a)*u}
+ p.upd=t=>{slide(ai,ap(t,.3),-30,0);show(l1,ap(t,2));show(lb1,ap(t,2));slide(cloud,ap(t,3),0,20);show(l2,ap(t,4.6));show(lb2,ap(t,4.6));slide(pc,ap(t,6),30,0);
+  chips.forEach((c,i)=>slide(c,ap(t,7.6+i*.9,.5),0,10));ag.forEach((a,i)=>show(a,ap(t,14+i*.5)));
+  function pkt(c,l,t0,dir){const u=cl((t-t0)/4);let x=0,vis=0;
+    if(u>0&&u<1){ if(u<.38){x=lerp(dir>0?326:792,dir>0?410:688,u/.38);vis=1} else if(u<.62){vis=0;cloud.style.boxShadow='0 0 '+(26*Math.sin((u-.38)/.24*Math.PI))+'px #22d3ee'} else {x=lerp(dir>0?692:408,dir>0?780:322,(u-.62)/.38);vis=1} }
+    c.setAttribute('cx',x);c.setAttribute('opacity',vis);l.style.opacity=vis;l.style.left=(x-(dir>0?24:30))+'px';l.style.top='318px'}
+  cloud.style.boxShadow='none';pkt(pk,pkl,8,1);pkt(pk2,pkl2,15.5,-1);
+  bc.forEach((b,i)=>slide(b,ap(t,19.2+i*.5),0,14))};
+
+})();
+
+/* ---------- S3 workflow ---------- */
+(function(){const p=$('#S3');
+ T(p,48,26,'The QNX workflow',40,'#fff',{fontWeight:700});
+ const st=[['1','Build','qcc 12.2.0<br>→ timing-probe-qnx','qn'],['2','Run on QNX 8.0','guest in QEMU<br>probe + injected delay','qn'],['3','Analyze','report.py<br>--require-qnx','cx'],['4','Verdict','JSON + SHA-256<br>detected / inconclusive','cx']];
+ const nodes=st.map((s,i)=>{const n=B(p,'box '+s[3],40+i*305,150,250,200,'');T(n,20,14,'stage '+s[0],20,'#9fb0cf');T(n,20,44,s[1],30,'#fff',{fontWeight:700});T(n,20,100,s[2],21,'#cbd6ea',{whiteSpace:'normal',lineHeight:'28px'});return n});
+ const s=svg(p,1280,720);const ars=[0,1,2].map(i=>{const x=290+i*305;return sv(s,'path',{d:'M'+x+' 250 L'+(x+55)+' 250 M'+(x+43)+' 238 L'+(x+55)+' 250 L'+(x+43)+' 262',stroke:'#6f84a8','stroke-width':4,fill:'none'})});
+ const b1=B(p,'pill green',40,372,250,64,'REAL: AI agent on a VPS<br>QNX SDP 8.0',{fontSize:'18px',whiteSpace:'normal',textAlign:'center',lineHeight:'24px',borderRadius:'18px'});
+ const b2=B(p,'pill green',345,372,250,64,'REAL: QNX 8.0 guest<br>(QEMU, virtual)',{fontSize:'18px',whiteSpace:'normal',textAlign:'center',lineHeight:'24px',borderRadius:'18px'});
+ const b3=B(p,'pill cyan',650,372,250,64,'REAL: run by CereX<br>core agents',{fontSize:'18px',whiteSpace:'normal',textAlign:'center',lineHeight:'24px',borderRadius:'18px'});
+ const b4=B(p,'pill cyan',955,372,250,64,'REAL: verdict is<br>checkable',{fontSize:'18px',whiteSpace:'normal',textAlign:'center',lineHeight:'24px',borderRadius:'18px'});
+ const nx=B(p,'box',40,470,1165,110,'',{borderStyle:'dashed',borderColor:'#4a5d85',background:'rgba(17,27,48,.6)'});
+ T(nx,24,14,'NEXT',20,'#fbbf24',{fontWeight:700});T(nx,24,44,'CereX agents run stages 1 and 2 too: put <b class="mono" style="color:#fde68a">qcc</b> and <b class="mono" style="color:#fde68a">qemu-system-x86_64</b> on the device allowlist.',24,'#e8eef9',{whiteSpace:'normal',width:'1110px',lineHeight:'32px'});
+ p.upd=t=>{nodes.forEach((n,i)=>slide(n,ap(t,.4+i*.9,.6),0,24));ars.forEach((a,i)=>a.setAttribute('opacity',ap(t,1.2+i*.9)));
+  [b1,b2,b3,b4].forEach((b,i)=>show(b,ap(t,5+i*.8)));slide(nx,ap(t,13.6),0,20)};
+})();
+
+/* ---------- chart helper ---------- */
+function chart(p,x,y,w,h,ymax,budget,label){
+ const g=B(p,'',x,y,w,h,'');const s=svg(g,w,h);
+ sv(s,'line',{x1:50,y1:h-26,x2:w-10,y2:h-26,stroke:'#3b4f78','stroke-width':2});
+ const by=(h-26)-(budget/ymax)*(h-26-10);
+ sv(s,'line',{x1:50,y1:by,x2:w-10,y2:by,stroke:'#fbbf24','stroke-width':2,'stroke-dasharray':'8 6'});
+ T(g,60,by-26,'budget '+budget+' ms',20,'#fbbf24');
+ T(g,0,h-40,'0',18,'#6f84a8');T(g,0,0,ymax+' ms',18,'#6f84a8');
+ T(g,50,h-24,'sample 1 … 20  (10 ms period)',17,'#6f84a8');
+ const lab=T(g,50,-2,label,22,'#cbd6ea',{fontWeight:700});
+ const bars=[];
+ return {g,s,by,w,h,ymax,budget,bars,set(data,color){this.bars.forEach(b=>b.remove());this.bars=[];const bw=(w-70)/20;data.forEach((v,i)=>{const hh=Math.max(3,(v/ymax)*(h-26-10));const r=sv(s,'rect',{x:56+i*bw,y:(h-26)-hh,width:bw-6,height:hh,rx:3,fill:color(v,i)});this.bars.push(r)})},
+  reveal(u,hot){this.bars.forEach((b,i)=>{const a=cl(u*21-i);b.setAttribute('opacity',a)})}};
+}
+/* ---------- S4 detection ---------- */
+(function(){const p=$('#S4');
+ T(p,48,26,'What the Timing Lab measures',40,'#fff',{fontWeight:700});
+ const base=[1.38,2.23,0.91,1.04,1.3,0.97,1.3,0.95,1.87,1.18,2.94,0.97,2.15,3.57,2.56,1.08,2.1,1.44,2.7,1.05];
+ const inj=[2.05,3.31,6.48,1.62,1.91,5.21,1.52,83.2,73.32,63.34,53.36,43.39,33.42,23.44,15.38,5.4,1.71,1.5,1.71,1.69];
+ const p04=[1.33,3.52,1.62,1.53,1.83,16.46,6.53,0.98,0.89,1.27,2.05,1.94,0.9,2.49,2.38,5.5,59.88,245.33,240.24,230.3];
+ const A=chart(p,60,110,1160,200,90,30,'Baseline run (real capture, QNX 8.0 guest)');
+ const Bc=chart(p,60,350,1160,210,90,30,'Run with an 80 ms delay injected at sample 8');
+ A.set(base,()=> '#4ade80');
+ Bc.set(inj,(v,i)=>v>30?'#f87171':'#4ade80');
+ const C=chart(p,60,350,1160,210,250,30,'Noisy baseline: the host itself broke the budget');C.set(p04,v=>v>30?'#f87171':'#4ade80');C.g.style.opacity=0;
+ const det=B(p,'pill green',860,392,330,50,'injection_detected',{fontSize:'26px',textAlign:'center'});
+ const ann=T(p,120,402,'first miss = sample 8 (expected 8) &#10140;',22,'#fecaca',{lineHeight:'26px'});
+ const inc=B(p,'pill amber',150,392,330,50,'inconclusive',{fontSize:'26px',textAlign:'center'});
+ p.upd=t=>{show(A.g,ap(t,.3));A.reveal(cl((t-.8)/3.4));
+  Bc.g.style.opacity=t<13?ap(t,4.8):1-ap(t,13,.6);Bc.reveal(cl((t-5)/3.6));
+  show(ann,t>9.4&&t<13?ap(t,9.4):0);show(det,t>9.6&&t<13?ap(t,9.6):0);
+  C.g.style.opacity=ap(t,13.2);C.reveal(cl((t-13.6)/3));show(inc,ap(t,16.6));
+  A.g.style.opacity=t<13?ap(t,.3):1-.7*ap(t,13,.6)};
+})();
+
+/* ---------- S6 real CereX run ---------- */
+(function(){const p=$('#S6');
+ T(p,48,26,'CereX core: real run',40,'#fff',{fontWeight:700});
+ const term=B(p,'box',40,100,700,502,'',{background:'#0a111d',borderColor:'#2a3b5e'});
+ const lines=[
+  ['$ python -m cerex_core doctor --max-agents 4','#86efac',0.8],
+  ['  recommended_workers: 1   (conservative: no RAM/CPU telemetry)','#9fb0cf',1.8],
+  ['$ python -m cerex_core run --config mission_qnx.json','#86efac',3],
+  ['  status: completed     mission: qnx_timing_analysis','#cbd6ea',4],
+  ['  CX-qnx_timi-01 analyze_attempt0  completed','#cffafe',5.2],
+  ['     attempt0 -> inconclusive','#fde68a',5.6],
+  ['  CX-qnx_timi-02 analyze_pair01    completed','#cffafe',6.6],
+  ['     pair01   -> injection_detected','#bbf7d0',7],
+  ['  CX-qnx_timi-03 analyze_pair04    completed','#cffafe',8],
+  ['     pair04   -> inconclusive','#fde68a',8.4],
+  ['  CX-qnx_timi-04 analyze_demo      completed','#cffafe',9.4],
+  ['     demo     -> injection_detected','#bbf7d0',9.8],
+  ['  CX-qnx_timi-05 summarize         completed','#cffafe',11],
+  ['  set       budget verdict             1st miss  max us','#9fb0cf',11.6],
+  ['  attempt0  5 ms   inconclusive        2         5104','#fde68a',12],
+  ['  demo      30 ms  injection_detected  8         3572','#bbf7d0',12.3],
+  ['  pair01    30 ms  injection_detected  8         28038','#bbf7d0',12.6],
+  ['  pair04    30 ms  inconclusive        8         245330','#fde68a',12.9]];
+ const ls=lines.map((l,i)=>T(term,18,16+i*27,l[0].replace(/ /g,'&nbsp;'),17,l[1],{fontFamily:'"Liberation Mono","DejaVu Sans Mono",monospace'}));
+ T(p,40,606,'real output of cerex_core on the captures from the QNX 8.0 guest (condensed)',17,'#6f84a8');
+ // DAG
+ const names=['analyze_attempt0','analyze_pair01','analyze_pair04','analyze_demo'];
+ const dn=names.map((n,i)=>{const b=B(p,'box',790,110+i*92,250,66,'',{borderRadius:'12px'});T(b,16,10,n,20,'#fff',{fontWeight:700});T(b,16,38,'sandboxed agent',16,'#8fa3c4');return b});
+ const sm=B(p,'box',1050,255,200,66,'',{borderRadius:'12px'});T(sm,16,10,'summarize',20,'#fff',{fontWeight:700});T(sm,16,38,'waits for all 4',16,'#8fa3c4');
+ const s=svg(p,1280,720);const ars=[0,1,2,3].map(i=>sv(s,'path',{d:'M1040 '+(143+i*92)+' L1050 288',stroke:'#6f84a8','stroke-width':3,fill:'none'}));
+ const dcol=['#2a3b5e','#22d3ee','#4ade80'];
+ const sched=[[4.8,6.2],[6.2,7.6],[7.6,9.0],[9.0,10.4]];
+ const chk=dn.map(d=>T(d,215,12,'&#10003;',30,'#4ade80',{opacity:0}));
+ const ck2=T(sm,155,12,'&#10003;',30,'#4ade80',{opacity:0});
+ T(p,790,490,'DAG: the doctor sets the parallelism,<br>dependencies set the order.',20,'#9fb0cf',{whiteSpace:'normal',lineHeight:'26px'});
+ p.upd=t=>{slide(term,ap(t,.3),-30,0);ls.forEach((l,i)=>show(l,t>=lines[i][2]?1:0));
+  dn.forEach((d,i)=>{const [a,b]=sched[i];d.style.opacity=ap(t,.6+i*.2);d.style.borderColor=t<a?'#2a3b5e':(t<b?'#22d3ee':'#4ade80');d.style.background=t<a?'#111b30':(t<b?'#0c2a3a':'#0d2b1d');chk[i].style.opacity=t>=b?1:0});
+  sm.style.opacity=ap(t,1);sm.style.borderColor=t<10.4?'#2a3b5e':(t<11.4?'#22d3ee':'#4ade80');sm.style.background=t<10.4?'#111b30':(t<11.4?'#0c2a3a':'#0d2b1d');ck2.style.opacity=t>=11.4?1:0;
+  ars.forEach(a=>a.setAttribute('opacity',ap(t,1.2)))};
+})();
+
+/* ---------- S7 results + benefits + end ---------- */
+(function(){const p=$('#S7');
+ T(p,48,26,'Results, with the failures',40,'#fff',{fontWeight:700});
+ const res='11 00 11 11 00 00 00 00 11 00'; // placeholder, real list below
+ const v=['d','d','i','i','d','d','d','d','i','d','d','d','i','d'];
+ const sq=v.map((c,i)=>{const b=B(p,'',60+i*82,130,70,70,String(i+1).padStart(2,'0'),{background:c==='d'?'#14532d':'#4a3710',border:'2px solid '+(c==='d'?'#4ade80':'#fbbf24'),borderRadius:'12px',display:'flex',alignItems:'center',justifyContent:'center',fontSize:'24px',fontWeight:700,color:c==='d'?'#bbf7d0':'#fde68a'});return b});
+ const lg=B(p,'',60,215,1160,40,'<span style="color:#4ade80;font-weight:700">10 injection_detected</span> &nbsp; <span style="color:#fbbf24;font-weight:700">4 inconclusive (noisy baseline)</span> &nbsp; <span style="color:#9fb0cf">14 pairs, one QNX 8.0 guest, all published</span>',{fontSize:'22px'});
+ const cards=[['Repeatable','The same probe, the same fixed parameters, every run. Anyone can rerun it.'],['Honest','Detected, inconclusive or rejected input. Failures stay in the record.'],['Owner in control','AI plans, CereX acts inside a sandbox with an allowlist and a full log.']];
+ const cs=cards.map((c,i)=>{const b=B(p,'box cx',60+i*392,300,370,230,'');T(b,24,22,c[0],32,'#cffafe',{fontWeight:700});T(b,24,84,c[1],23,'#cbd6ea',{whiteSpace:'normal',width:'320px',lineHeight:'31px'});return b});
+ const end=B(p,'',0,0,1280,720,'',{background:'#0b1220'});
+ T(end,0,170,'CereX QNX Timing Lab',66,'#fff',{width:'1280px',textAlign:'center',fontWeight:700});
+ T(end,0,260,'Developer Tooling &amp; Host Tools · QNX Global Hackathon',30,'#22d3ee',{width:'1280px',textAlign:'center'});
+ T(end,0,340,'github.com/sahamgorengancuan-prog/cerex-qnx-timing-lab',32,'#fde68a',{width:'1280px',textAlign:'center',fontFamily:'"Liberation Mono",monospace'});
+ T(end,0,410,'MIT license · QNX SDP 8.0 · qcc 12.2.0 · QNX 8.0 guest in QEMU',24,'#9fb0cf',{width:'1280px',textAlign:'center'});
+ T(end,0,462,'Virtual guest (software emulation): not hardware latency.',24,'#9fb0cf',{width:'1280px',textAlign:'center'});
+ p.upd=t=>{sq.forEach((b,i)=>slide(b,ap(t,.4+i*.2,.4),0,14));show(lg,ap(t,3.6));
+  const grp=t<13.6?1:1-ap(t,13.4,.6);sq.forEach(b=>b.style.opacity=Math.min(b.style.opacity,grp));
+  cs.forEach((c,i)=>{c.style.opacity=t<6.4?0:(t<13.4?ap(t,6.4+i*.9):1-ap(t,13.4,.6));c.style.transform='translateY('+(18*(1-ap(t,6.4+i*.9)))+'px)'});
+  lg.style.opacity=t<13.4?lg.style.opacity:1-ap(t,13.4,.6);
+  end.style.opacity=ap(t,13.4,.8)};
+})();
+
+/* ---------- controller ---------- */
+const SC=['S1','S2','S3','S4','S6','S7'];
+window.setT=function(name,t){ // name: scene id, t: local seconds
+ SC.forEach(s=>{$('#'+s).style.opacity=(s===name)?1:0});
+ const sc=$('#'+name);const [a,b]=name==='S7'?[0,20]:(name==='S6'?[0,20]:[0,TL[name][1]-TL[name][0]]);
+ sc.upd(t);
+ const cb=$('#capbar');let txt='';(CAPS[name]||[]).forEach(c=>{if(t>=c[0]&&t<c[1])txt=c[2]});
+ $('#captext').textContent=txt;cb.style.opacity=txt?1:0;
+ return TL[name]?(TL[name][1]-TL[name][0]):20;
+};
+window.DUR={S1:12,S2:26,S3:18,S4:20,S6:20,S7:20};
+</script></body></html>

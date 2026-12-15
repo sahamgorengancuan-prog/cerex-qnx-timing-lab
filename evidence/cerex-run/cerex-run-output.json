@@ -1,0 +1,194 @@
+{
+ "status": "completed",
+ "mission_id": "qnx_timing_analysis",
+ "owner_llm": "example",
+ "resource": {
+  "recommended_workers": 1,
+  "max_configured": 4,
+  "warnings": [
+   "RAM telemetry unavailable; conservative worker limit",
+   "CPU load telemetry unavailable; install psutil for adaptive throttling"
+  ],
+  "policy": "non-destructive read-only telemetry; no host desktop input",
+  "thresholds": {
+   "max_cpu_percent": 85.0,
+   "max_ram_percent": 88.0,
+   "min_disk_free_gb": 3.0,
+   "battery_floor_percent": 25.0,
+   "available_ram_gb_per_worker": 1.5,
+   "logical_cpu_fraction_for_agents": 0.5
+  }
+ },
+ "handles": {
+  "analyze_attempt0": "CX-qnx_timi-01",
+  "analyze_pair01": "CX-qnx_timi-02",
+  "analyze_pair04": "CX-qnx_timi-03",
+  "analyze_demo": "CX-qnx_timi-04",
+  "summarize": "CX-qnx_timi-05"
+ },
+ "agents": {
+  "analyze_attempt0": "completed",
+  "analyze_pair01": "completed",
+  "analyze_pair04": "completed",
+  "analyze_demo": "completed",
+  "summarize": "completed"
+ },
+ "results": {
+  "analyze_attempt0": {
+   "agent_id": "analyze_attempt0",
+   "role": "Run report.py --require-qnx on the QNX 8.0 capture pair 'attempt0' and write the verdict to the shared folder.",
+   "owner_llm": "example",
+   "status": "completed",
+   "steps": [
+    {
+     "ok": true,
+     "status": "completed",
+     "exit_code": 0,
+     "stdout": "attempt0 -> inconclusive (report.py exit 1 )\n",
+     "stderr": "",
+     "output_truncated": false,
+     "program": "python3.13",
+     "label": "report",
+     "seconds": 0.09
+    }
+   ],
+   "messages_received": [],
+   "messages_sent": 0,
+   "artifacts": [
+    {
+     "path": "spec.json",
+     "bytes": 1622
+    }
+   ],
+   "allowed_tools": [
+    "python",
+    "python3"
+   ]
+  },
+  "analyze_pair01": {
+   "agent_id": "analyze_pair01",
+   "role": "Run report.py --require-qnx on the QNX 8.0 capture pair 'pair01' and write the verdict to the shared folder.",
+   "owner_llm": "example",
+   "status": "completed",
+   "steps": [
+    {
+     "ok": true,
+     "status": "completed",
+     "exit_code": 0,
+     "stdout": "pair01 -> injection_detected (report.py exit 0 )\n",
+     "stderr": "",
+     "output_truncated": false,
+     "program": "python3.13",
+     "label": "report",
+     "seconds": 0.06
+    }
+   ],
+   "messages_received": [],
+   "messages_sent": 0,
+   "artifacts": [
+    {
+     "path": "spec.json",
+     "bytes": 1584
+    }
+   ],
+   "allowed_tools": [
+    "python",
+    "python3"
+   ]
+  },
+  "analyze_pair04": {
+   "agent_id": "analyze_pair04",
+   "role": "Run report.py --require-qnx on the QNX 8.0 capture pair 'pair04' and write the verdict to the shared folder.",
+   "owner_llm": "example",
+   "status": "completed",
+   "steps": [
+    {
+     "ok": true,
+     "status": "completed",
+     "exit_code": 0,
+     "stdout": "pair04 -> inconclusive (report.py exit 1 )\n",
+     "stderr": "",
+     "output_truncated": false,
+     "program": "python3.13",
+     "label": "report",
+     "seconds": 0.07
+    }
+   ],
+   "messages_received": [],
+   "messages_sent": 0,
+   "artifacts": [
+    {
+     "path": "spec.json",
+     "bytes": 1584
+    }
+   ],
+   "allowed_tools": [
+    "python",
+    "python3"
+   ]
+  },
+  "analyze_demo": {
+   "agent_id": "analyze_demo",
+   "role": "Run report.py --require-qnx on the QNX 8.0 capture pair 'demo' and write the verdict to the shared folder.",
+   "owner_llm": "example",
+   "status": "completed",
+   "steps": [
+    {
+     "ok": true,
+     "status": "completed",
+     "exit_code": 0,
+     "stdout": "demo -> injection_detected (report.py exit 0 )\n",
+     "stderr": "",
+     "output_truncated": false,
+     "program": "python3.13",
+     "label": "report",
+     "seconds": 0.06
+    }
+   ],
+   "messages_received": [],
+   "messages_sent": 0,
+   "artifacts": [
+    {
+     "path": "spec.json",
+     "bytes": 1576
+    }
+   ],
+   "allowed_tools": [
+    "python",
+    "python3"
+   ]
+  },
+  "summarize": {
+   "agent_id": "summarize",
+   "role": "Collect the four verdicts from the shared handoff folder.",
+   "owner_llm": "example",
+   "status": "completed",
+   "steps": [
+    {
+     "ok": true,
+     "status": "completed",
+     "exit_code": 0,
+     "stdout": "set       budget  verdict             1st miss  baseline max us\nattempt0  5       inconclusive        2         5104\ndemo      30      injection_detected  8         3572\npair01    30      injection_detected  8         28038\npair04    30      inconclusive        8         245330\n",
+     "stderr": "",
+     "output_truncated": false,
+     "program": "python3.13",
+     "label": "table",
+     "seconds": 0.02
+    }
+   ],
+   "messages_received": [],
+   "messages_sent": 0,
+   "artifacts": [
+    {
+     "path": "spec.json",
+     "bytes": 1231
+    }
+   ],
+   "allowed_tools": [
+    "python",
+    "python3"
+   ]
+  }
+ },
+ "failures": {}
+}
