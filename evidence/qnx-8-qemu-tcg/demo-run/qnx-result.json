@@ -4,33 +4,33 @@
   "observed_first_miss": 8,
   "baseline": {
     "target_reported_by_probe": "qnx-8",
-    "capture_sha256": "2f3c51ce54bff7b00a3cc52dd69986854b66d4f3d818a614886cf0c6eef85079",
+    "capture_sha256": "ec746f78377d615a07e2db07768d1f4a9cbfc6d7beda6bf8396edbbbc512acbb",
     "sample_count": 20,
     "period_us": 10000.0,
     "jitter_budget_us": 30000,
-    "p95_lateness_us": 2937.902,
-    "max_lateness_us": 3572.089,
+    "p95_lateness_us": 5071.775,
+    "max_lateness_us": 6933.539,
     "first_budget_miss": null,
     "budget_miss_count": 0,
     "injected_delay": null,
-    "qnx_cycle_frequency_hz": 2808546789,
+    "qnx_cycle_frequency_hz": 2810512762,
     "result": "pass"
   },
   "injected": {
     "target_reported_by_probe": "qnx-8",
-    "capture_sha256": "3c692b14e91fd99483742b03c99905f1eef208217d1ac8a131cf0d70a7d5c046",
+    "capture_sha256": "74d2ddadebfc66411265c80f266d7c40f9f5e1e22eba5f9142efc49d70140ab0",
     "sample_count": 20,
     "period_us": 10000.0,
     "jitter_budget_us": 30000,
-    "p95_lateness_us": 73318.588,
-    "max_lateness_us": 83203.523,
+    "p95_lateness_us": 73510.969,
+    "max_lateness_us": 83404.618,
     "first_budget_miss": 8,
     "budget_miss_count": 6,
     "injected_delay": {
       "sample": 8,
       "duration_us": 80000.0
     },
-    "qnx_cycle_frequency_hz": 2808546789,
+    "qnx_cycle_frequency_hz": 2810512762,
     "result": "miss"
   }
 }

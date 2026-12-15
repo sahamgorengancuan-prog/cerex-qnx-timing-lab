@@ -49,12 +49,16 @@
      "output_truncated": false,
      "program": "python3.13",
      "label": "report",
-     "seconds": 0.09
+     "seconds": 0.06
     }
    ],
    "messages_received": [],
    "messages_sent": 0,
    "artifacts": [
+    {
+     "path": "result.json",
+     "bytes": 691
+    },
     {
      "path": "spec.json",
      "bytes": 1622
@@ -87,6 +91,10 @@
    "messages_sent": 0,
    "artifacts": [
     {
+     "path": "result.json",
+     "bytes": 691
+    },
+    {
      "path": "spec.json",
      "bytes": 1584
     }
@@ -111,12 +119,16 @@
      "output_truncated": false,
      "program": "python3.13",
      "label": "report",
-     "seconds": 0.07
+     "seconds": 0.06
     }
    ],
    "messages_received": [],
    "messages_sent": 0,
    "artifacts": [
+    {
+     "path": "result.json",
+     "bytes": 685
+    },
     {
      "path": "spec.json",
      "bytes": 1584
@@ -142,12 +154,16 @@
      "output_truncated": false,
      "program": "python3.13",
      "label": "report",
-     "seconds": 0.06
+     "seconds": 0.07
     }
    ],
    "messages_received": [],
    "messages_sent": 0,
    "artifacts": [
+    {
+     "path": "result.json",
+     "bytes": 685
+    },
     {
      "path": "spec.json",
      "bytes": 1576
@@ -168,17 +184,21 @@
      "ok": true,
      "status": "completed",
      "exit_code": 0,
-     "stdout": "set       budget  verdict             1st miss  baseline max us\nattempt0  5       inconclusive        2         5104\ndemo      30      injection_detected  8         3572\npair01    30      injection_detected  8         28038\npair04    30      inconclusive        8         245330\n",
+     "stdout": "set       budget  verdict             1st miss  baseline max us\nattempt0  5       inconclusive        2         5104\ndemo      30      injection_detected  8         6934\npair01    30      injection_detected  8         28038\npair04    30      inconclusive        8         245330\n",
      "stderr": "",
      "output_truncated": false,
      "program": "python3.13",
      "label": "table",
-     "seconds": 0.02
+     "seconds": 0.03
     }
    ],
    "messages_received": [],
    "messages_sent": 0,
    "artifacts": [
+    {
+     "path": "result.json",
+     "bytes": 868
+    },
     {
      "path": "spec.json",
      "bytes": 1231
