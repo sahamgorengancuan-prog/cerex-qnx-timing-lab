@@ -252,6 +252,7 @@ SC.S10={dur:14,build(r){
 const built={};
 window.setT=function(name,t){
  document.body.classList.toggle('ov',name==='S7');
+ document.documentElement.style.background=document.body.style.background=(name==='S7'?'transparent':'');
  const key=name==='S7bg'?'S7bg':name;
  document.querySelectorAll('.scene').forEach(e=>{e.style.display='none'});
  const host=R(name==='S7bg'?'S7':name);host.style.display='block';host.style.opacity=1;
