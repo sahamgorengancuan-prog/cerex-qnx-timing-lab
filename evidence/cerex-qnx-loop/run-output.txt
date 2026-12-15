@@ -1,0 +1,42 @@
+CereX core 0.4.1 | mission qnx_timing_loop | owner LLM: placeholder
+[  0.0s] CX-qnx_timi-01 toolchain_build running
+[  0.0s] CX-qnx_timi-02 guest_check    pending
+[  0.0s] CX-qnx_timi-03 guest_run      pending
+[  0.0s] CX-qnx_timi-04 analyse        pending
+[  0.0s] CX-qnx_timi-05 summarize      pending
+[  0.7s] CX-qnx_timi-01 toolchain_build completed
+[  0.7s] CX-qnx_timi-02 guest_check    running
+[  2.6s] CX-qnx_timi-02 guest_check    completed
+[  2.6s] CX-qnx_timi-03 guest_run      running
+[  8.7s] CX-qnx_timi-03 guest_run      completed
+[  8.8s] CX-qnx_timi-04 analyse        running
+[  9.2s] CX-qnx_timi-04 analyse        completed
+[  9.2s] CX-qnx_timi-05 summarize      running
+[  9.4s] CX-qnx_timi-05 summarize      completed
+[  9.4s] mission completed | recommended workers 1
+
+== guest_check (CX-qnx_timi-02)
+   QNX cerex-qnx 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+   CPU:X86_64 Release:8.0.0  FreeMem:860MB/1023MB BootTime:Dec 15 09:23:56 UTC 2026
+   Processes: 22, Threads: 116
+
+== toolchain_build (CX-qnx_timi-01)
+   repo commit: 85617c5
+   toolchain:   	12.2.0,gcc_ntox86_64	(default)
+   qcc -Vgcc_ntox86_64  -O2 -std=c11 -Wall -Wextra -Werror -o timing-probe-qnx probe.c
+   timing-probe-qnx: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /usr/lib/ldqnx-64.so.2
+   sha256:      f7d8670cbed3eeac
+
+== guest_run (CX-qnx_timi-03)
+   baseline captured: 21 lines
+   injected captured: 21 lines (80 ms delay at sample 8)
+
+== analyse (CX-qnx_timi-04)
+   verdict: injection_detected | report.py exit 0
+   expected first miss: sample 8 | observed: sample 8
+   target: qnx-8 | cycle counter 2810512762 Hz
+   baseline max lateness: 9052 us | budget 30000 us
+
+== summarize (CX-qnx_timi-05)
+   QNX timing loop: injection_detected
+   input digests: baseline cb0bc3864f70 | injected 837bb2a9a1df

@@ -1,0 +1,17 @@
+#!/bin/bash
+# CereX allowlisted tool: cross-build the QNX timing probe from the public repo with the QNX SDP 8.0 toolchain.
+# Takes no arguments. Writes timing-probe-qnx and report.py to the mission's shared handoff folder.
+set -euo pipefail
+W=${CEREX_WORKSPACE:?}; S=${CEREX_SHARED:?}
+cd "$W"
+rm -rf lab
+git clone -q --depth 1 https://github.com/sahamgorengancuan-prog/cerex-qnx-timing-lab lab
+cd lab
+echo "repo commit: $(git rev-parse --short HEAD)"
+export HOME=/root            # the QNX licence file lives under the owner's home
+. /root/qnx/qnx800/qnxsdp-env.sh >/dev/null 2>&1
+echo "toolchain:   $(qcc -V 2>&1 | grep default | head -n 1 | sed 's/^ *//')"
+make qnx 2>&1 | cut -c1-150
+file timing-probe-qnx | cut -d, -f1-5
+cp timing-probe-qnx report.py "$S/"
+echo "sha256:      $(sha256sum timing-probe-qnx | cut -c1-16)"

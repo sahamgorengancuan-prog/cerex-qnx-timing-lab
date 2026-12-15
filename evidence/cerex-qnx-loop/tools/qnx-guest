@@ -1,0 +1,21 @@
+#!/bin/bash
+# CereX allowlisted tool: talk to the local QNX 8.0 guest (QEMU, ssh 127.0.0.1:2222). Two fixed actions only.
+#   qnx-guest info : report the guest OS
+#   qnx-guest run  : copy the probe from the shared folder, run baseline and 80 ms injected captures, store them back
+set -euo pipefail
+S=${CEREX_SHARED:?}
+K=/root/qnx-work/qkey
+O="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=15 -o BatchMode=yes"
+G() { ssh -i $K -p 2222 $O root@127.0.0.1 "$@"; }
+case "${1:-}" in
+  info)
+    G 'uname -a; pidin info | head -n 2' ;;
+  run)
+    scp -q -i $K -P 2222 $O "$S/timing-probe-qnx" root@127.0.0.1:/tmp/timing-probe-qnx
+    G 'chmod +x /tmp/timing-probe-qnx'
+    G '/tmp/timing-probe-qnx 20 10000'            > "$S/qnx-baseline.jsonl"
+    G '/tmp/timing-probe-qnx 20 10000 8 80000'    > "$S/qnx-injected.jsonl"
+    echo "baseline captured: $(wc -l < "$S/qnx-baseline.jsonl") lines"
+    echo "injected captured: $(wc -l < "$S/qnx-injected.jsonl") lines (80 ms delay at sample 8)" ;;
+  *) echo "usage: qnx-guest info|run" >&2; exit 2 ;;
+esac

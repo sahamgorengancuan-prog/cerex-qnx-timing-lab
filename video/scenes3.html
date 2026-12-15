@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1280px;height:720px;overflow:hidden;background:#06100f;font-family:"Liberation Sans","DejaVu Sans",Arial,sans-serif;color:#e6f4f1}
+body.ov,body.ov html{background:transparent}
+#stage{position:relative;width:1280px;height:720px;overflow:hidden;background:radial-gradient(1000px 620px at 78% 38%,#10393d 0%,#08191b 52%,#050b0c 100%)}
+body.ov #stage{background:transparent}
+.scene{position:absolute;inset:0;opacity:0;display:none}
+.a{position:absolute}
+.crumb{position:absolute;left:40px;top:24px;font-size:14px;letter-spacing:.4px;color:#7fa7a3;font-family:"Liberation Mono","DejaVu Sans Mono",monospace}
+.crumb b{color:#e6f4f1;font-weight:700}
+.tag{position:absolute;right:40px;top:22px;font-size:13px;color:#9fc4bf;font-family:"Liberation Mono","DejaVu Sans Mono",monospace;display:flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;background:rgba(6,20,22,.75);border:1px solid #1d4a4a}
+.tag i{width:9px;height:9px;border-radius:50%;display:inline-block;background:#2dd4bf}
+.tag.ill i{background:#fbbf24}.tag.real i{background:#4ade80}.tag.rec i{background:#22d3ee}
+.capb{position:absolute;left:0;right:0;bottom:0;height:104px;background:linear-gradient(180deg,rgba(5,11,12,0) 0%,rgba(5,11,12,.94) 38%)}
+.capb .bar{position:absolute;left:40px;bottom:22px;width:5px;height:62px;border-radius:3px;background:#2dd4bf}
+.capb .h{position:absolute;left:62px;bottom:52px;font-size:30px;font-weight:700;color:#fff;white-space:nowrap;letter-spacing:.2px}
+.capb .s{position:absolute;left:62px;bottom:24px;font-size:16px;color:#8fb3af;white-space:nowrap}
+.card{position:absolute;border-radius:16px;background:rgba(10,32,34,.78);border:1.5px solid #1f4d4d}
+.card.am{border-color:#b7791f;background:rgba(48,34,10,.7)}
+.card.rd{border-color:#a13a3a;background:rgba(52,16,18,.7)}
+.card.gr{border-color:#2f8f5b;background:rgba(10,44,28,.7)}
+.mono{font-family:"Liberation Mono","DejaVu Sans Mono",monospace}
+.h0{font-size:132px;font-weight:700;letter-spacing:-3px;line-height:1;color:#fff}
+.lead{font-size:31px;line-height:1.28;color:#d7ece8;margin-top:22px}
+.teal{color:#5eead4}.amb{color:#fbbf24}.grn{color:#4ade80}.gry{color:#7fa7a3}.red{color:#f87171}
+.h2{position:absolute;left:40px;top:64px;font-size:42px;font-weight:700;color:#fff;letter-spacing:-.3px;white-space:nowrap}
+.chip{position:absolute;border-radius:10px;border:1.5px solid #2dd4bf;background:rgba(14,60,62,.85);color:#d5f7f1;font-weight:700;display:flex;align-items:center;justify-content:center;text-align:center}
+.pill{position:absolute;border-radius:999px;padding:6px 16px;font-size:18px;font-weight:700;white-space:nowrap}
+.pill.g{background:#0f3d24;color:#bbf7d0;border:1.5px solid #4ade80}
+.pill.c{background:#0b3a40;color:#c6f7f0;border:1.5px solid #2dd4bf}
+.pill.a{background:#45330c;color:#fde68a;border:1.5px solid #fbbf24}
+.pill.r{background:#4a1519;color:#fecaca;border:1.5px solid #f87171}
+.pill.d{background:#14292b;color:#9fc4bf;border:1.5px dashed #3c6e6e}
+.tt{position:absolute;white-space:nowrap}
+svg{position:absolute;left:0;top:0;overflow:visible}
+.glow{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(45,212,191,.34),rgba(45,212,191,0));filter:blur(8px)}
+.row{position:absolute;left:0;right:0;height:78px;border-bottom:1px solid #17403f}
+.ln{position:absolute;left:24px;font-size:17px;white-space:nowrap;font-family:"Liberation Mono","DejaVu Sans Mono",monospace;color:#cfe9e5}
+</style></head><body>
+<div id="stage">
+ <div id="S1" class="scene"></div><div id="S2" class="scene"></div><div id="S3" class="scene"></div>
+ <div id="S4" class="scene"></div><div id="S5" class="scene"></div><div id="S6" class="scene"></div>
+ <div id="S7" class="scene"></div><div id="S8" class="scene"></div><div id="S9" class="scene"></div><div id="S10" class="scene"></div>
+</div>
+<script>
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const ez=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+const ap=(t,t0,d=.6)=>ez(cl((t-t0)/d));
+const NS='http://www.w3.org/2000/svg';
+function svgEl(p,w,h,css){const s=document.createElementNS(NS,'svg');s.setAttribute('width',w);s.setAttribute('height',h);s.setAttribute('viewBox','0 0 '+w+' '+h);if(css)s.style.cssText=css;p.appendChild(s);return s}
+function sv(s,tag,at){const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);s.appendChild(e);return e}
+// generic reveal: any element with data-t (start s) [data-d dur] [data-dy slide px] [data-dx]
+function reveal(root,t){root.querySelectorAll('[data-t]').forEach(e=>{const t0=+e.dataset.t,d=+(e.dataset.d||.6),a=ap(t,t0,d);e.style.opacity=a;const dy=+(e.dataset.dy||0),dx=+(e.dataset.dx||0);if(dy||dx)e.style.transform='translate('+(dx*(1-a))+'px,'+(dy*(1-a))+'px)'})}
+function chrome(sc,crumb,tag,kind,cap){
+  let h='<div class="crumb">CereX / <b>'+crumb+'</b></div>';
+  if(tag)h+='<div class="tag '+kind+'"><i></i>'+tag+'</div>';
+  if(cap)h+='<div class="capb" data-t="'+(cap[2]||.5)+'" data-d=".5" data-dy="10"><div class="bar"></div><div class="h">'+cap[0]+'</div><div class="s">'+cap[1]+'</div></div>';
+  return h}
+const SC={};
+const R=id=>document.getElementById(id);
+
+/* ---------- S1 title ---------- */
+SC.S1={dur:7,build(r){
+ r.innerHTML=`<div class="glow" style="left:610px;top:70px;width:720px;height:580px"></div>
+ <div class="crumb">CereX / <b>QNX SDK workflows</b></div>
+ <div class="a" style="left:64px;top:170px" data-t=".2" data-d=".9" data-dy="16"><div class="h0">CereX</div>
+  <div class="lead">The AI you already use,<br>running your QNX SDK workflow<br>on <b class="teal">your computer</b>.</div></div>
+ <div class="a" style="left:64px;top:560px" data-t="1.4" data-d=".7">
+  <span class="pill c" style="position:relative;display:inline-block">QNX Global Hackathon</span>
+  <span class="pill d" style="position:relative;display:inline-block;margin-left:10px">Developer Tooling &amp; Host Tools</span></div>
+ <div id="lap" class="a" style="left:585px;top:120px;width:620px;height:470px" data-t=".4" data-d="1" data-dx="40"></div>`;
+ const s=svgEl(R('lap'),620,470);
+ const d=sv(s,'defs',{});
+ d.innerHTML='<linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0d3b3d"/><stop offset="1" stop-color="#061719"/></linearGradient><linearGradient id="lg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b3a3c"/><stop offset="1" stop-color="#0a1b1c"/></linearGradient><linearGradient id="lg3" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f59e0b" stop-opacity="0"/><stop offset=".5" stop-color="#f59e0b"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></linearGradient>';
+ sv(s,'path',{d:'M70 60 L560 40 L560 330 L70 350 Z',fill:'url(#lg2)',stroke:'#2a5b5b','stroke-width':3,'stroke-linejoin':'round'});
+ sv(s,'path',{d:'M88 76 L544 58 L544 314 L88 332 Z',fill:'url(#lg1)'});
+ const lines=[['$ qcc -Vgcc_ntox86_64 probe.c','#7fe9d9'],['ELF  ldqnx-64.so.2','#9fc4bf'],['QNX 8.0.0  x86pc x86_64','#fbbf24'],['injected 80 ms @ sample 8','#9fc4bf'],['injection_detected  ✓','#4ade80']];
+ lines.forEach((l,i)=>{const e=sv(s,'text',{x:112,y:122+i*38,fill:l[1],'font-size':20,'font-family':'DejaVu Sans Mono','data-t':1+i*.55});e.textContent=l[0];e.dataset.t=1+i*.55;e.dataset.d=.4});
+ sv(s,'path',{d:'M20 352 L610 330 L650 410 L-20 440 Z',fill:'#16302f',stroke:'#2a5b5b','stroke-width':2});
+ sv(s,'path',{d:'M-20 440 L650 410 L650 424 L-20 456 Z',fill:'#0c1b1b'});
+ sv(s,'rect',{x:230,y:424,width:170,height:5,rx:2.5,fill:'url(#lg3)',transform:'rotate(-2.5 315 426)'});
+ sv(s,'path',{d:'M250 392 L400 386 L405 398 L245 405 Z',fill:'#0c1f1f',stroke:'#244b4b','stroke-width':1.5});
+},upd(r,t){reveal(r,t)}};
+
+/* ---------- S2 problem ---------- */
+SC.S2={dur:11,cap:['Every check is a manual loop.','Build, boot, run, copy, compare. A pass on a PC is easy to mistake for a pass on the target.'],build(r){
+ const cards=[['qcc','Cross-build','with the QNX SDK'],['boot','Boot a target','QNX 8.0 image'],['run','Run the probe','baseline + delay'],['diff','Compare captures','by hand']];
+ let h=chrome(this,'The problem','Illustration','ill',this.cap)+'<div class="h2" data-t=".1">Timing checks on QNX are a hand-run loop.</div>';
+ cards.forEach((c,i)=>{const x=50+i*300;
+  h+=`<div class="card" style="left:${x}px;top:190px;width:250px;height:200px" data-t="${.8+i*.9}" data-dy="18">
+   <div class="a mono" style="left:20px;top:18px;font-size:18px;color:#7fa7a3">step ${i+1}</div>
+   <div class="a mono" style="left:20px;top:56px;font-size:54px;font-weight:700;color:${i==1?'#fbbf24':'#5eead4'}">${c[0]}</div>
+   <div class="a" style="left:20px;top:128px;font-size:23px;font-weight:700">${c[1]}</div>
+   <div class="a" style="left:20px;top:160px;font-size:16px;color:#8fb3af">${c[2]}</div></div>`;
+  if(i<3)h+=`<div class="a mono gry" data-t="${1.4+i*.9}" style="left:${x+252}px;top:276px;font-size:30px">→</div>`});
+ h+=`<div id="s2l" class="a" style="left:0;top:0;width:1280px;height:600px"></div>
+  <div class="card rd" style="left:50px;top:470px;width:1150px;height:78px" data-t="5.6" data-dy="14"><div class="a" style="left:28px;top:20px;font-size:27px;font-weight:700">A pass on a development PC is <span class="red">not</span> a pass on the target.</div></div>`;
+ r.innerHTML=h;
+ const s=svgEl(R('s2l'),1280,600);const p=sv(s,'path',{d:'M1100 392 L1100 440 L175 440 L175 392',fill:'none',stroke:'#3c6e6e','stroke-width':2.5,'stroke-dasharray':'8 7','data-t':4.6});p.dataset.t=4.6;
+ const tx=document.createElement('div');tx.className='a mono gry';tx.style.cssText='left:470px;top:410px;font-size:17px';tx.dataset.t=4.8;tx.textContent='repeat for every change';R('s2l').appendChild(tx);
+},upd(r,t){reveal(r,t)}};
+
+/* ---------- S3 how it works ---------- */
+SC.S3={dur:13,cap:['CereX has no model of its own.','Your LLM plans over MCP. A small agent on your PC runs only the tools you allowed, and logs everything.'],build(r){
+ let h=chrome(this,'How it works','Architecture illustration','ill',this.cap)+'<div class="h2" data-t=".1">Your AI plans. CereX runs it on your PC.</div>';
+ h+=`<div class="card" style="left:40px;top:180px;width:200px;height:140px" data-t=".8" data-dy="14"><div class="a" style="left:20px;top:22px;font-size:28px;font-weight:700">Your AI</div><div class="a" style="left:20px;top:64px;font-size:17px;color:#8fb3af">ChatGPT · Claude</div><div class="a" style="left:20px;top:92px;font-size:17px;color:#5eead4">plans the task</div></div>
+ <div class="a mono gry" style="left:250px;top:216px;font-size:16px" data-t="1.6">MCP</div>
+ <div class="card" style="left:330px;top:180px;width:215px;height:140px" data-t="1.4" data-dy="14"><div class="a" style="left:20px;top:22px;font-size:26px;font-weight:700">CereX Cloud</div><div class="a" style="left:20px;top:62px;font-size:16px;color:#8fb3af;line-height:1.35">device registry<br>agent ownership<br>full action log</div></div>
+ <div class="a mono gry" style="left:555px;top:216px;font-size:16px" data-t="2.4">outbound</div>
+ <div class="card" style="left:670px;top:116px;width:570px;height:370px;border-color:#2dd4bf" data-t="2.2" data-dy="14"><div class="a" style="left:22px;top:16px;font-size:24px;font-weight:700">Your PC <span class="teal">· CereX agent</span></div></div>`;
+ const mods=[['doctor','read-only CPU / RAM / disk check, sizes the agent count'],['orchestrator','plans a resource-aware graph of agents'],['executor + sandbox','one process per agent, allowlisted tools, CPU/RAM/time caps'],['bus','agents hand work over via messages + a shared folder']];
+ mods.forEach((m,i)=>{const x=692+(i%2)*272,y=170+Math.floor(i/2)*128;
+  h+=`<div class="card" style="left:${x}px;top:${y}px;width:258px;height:116px;background:rgba(14,60,62,.6)" data-t="${3+i*.8}" data-dy="10"><div class="a" style="left:16px;top:12px;font-size:21px;font-weight:700;color:#5eead4">${m[0]}</div><div class="a" style="left:16px;top:44px;font-size:15px;color:#a9cbc7;line-height:1.35;width:228px;white-space:normal">${m[1]}</div></div>`});
+ h+=`<div class="card am" style="left:692px;top:428px;width:528px;height:44px" data-t="6.4"><div class="a mono" style="left:16px;top:11px;font-size:17px;color:#fde68a">QNX SDP 8.0 (qcc) · QNX 8.0 guest in QEMU</div></div>
+ <div class="a" style="left:40px;top:372px;width:600px" data-t="7"><div style="font-size:19px;color:#8fb3af;margin-bottom:12px">each task becomes an agent with a handle</div>
+  <span class="pill c" style="position:relative;display:inline-block">CX-qnx_timi-01</span><span class="pill c" style="position:relative;display:inline-block;margin-left:10px">CX-qnx_timi-02</span><span class="pill c" style="position:relative;display:inline-block;margin-left:10px">CX-qnx_timi-03</span></div>
+ <div class="a mono gry" style="left:40px;top:520px;font-size:15px" data-t="8">The owner opts in · every action is logged</div>
+ <div id="s3p" class="a" style="left:0;top:0;width:1280px;height:720px"></div>`;
+ r.innerHTML=h;
+ const s=svgEl(R('s3p'),1280,720);
+ [[240,250,330,250,1.2],[545,250,670,250,2.0]].forEach((a,i)=>{const l=sv(s,'line',{x1:a[0],y1:a[1],x2:a[2],y2:a[3],stroke:'#2dd4bf','stroke-width':2.5,'stroke-dasharray':'6 6'});l.dataset.t=a[4];l.dataset.d=.5});
+ this.pk=[sv(s,'circle',{r:7,fill:'#5eead4',cy:250,cx:240}),sv(s,'circle',{r:7,fill:'#5eead4',cy:250,cx:545})];
+},upd(r,t){reveal(r,t);
+ const mv=(c,x0,x1,t0)=>{const u=((t-t0)%2.6)/2.6;const on=t>t0&&u<1;c.setAttribute('cx',x0+(x1-x0)*cl(u));c.setAttribute('opacity',on?1:0)};
+ mv(this.pk[0],245,330,2.6);mv(this.pk[1],550,670,3.4)}};
+
+/* ---------- S4 request ---------- */
+SC.S4={dur:9,cap:['One request in the chat you already use.','In this demo the mission file was started from the CereX command line. With the connector, your LLM sends the same mission.'],build(r){
+ r.innerHTML=chrome(this,'The request','Illustration: prompt text is an example','ill',this.cap)+`
+ <div class="a" style="left:230px;top:64px;width:820px;height:490px;border-radius:20px;background:#f4f8f7;box-shadow:0 20px 60px rgba(0,0,0,.5)" data-t=".2" data-dy="16">
+  <div class="a" style="left:28px;top:20px;font-size:17px;color:#6b8583;font-family:'Liberation Mono',monospace">Your AI chat</div>
+  <div class="a" style="left:28px;top:56px;right:28px;height:1px;background:#d6e4e1"></div>
+  <div id="ub" class="a" style="right:34px;top:84px;width:560px;border-radius:18px;background:#d3f3ec;color:#12312e;font-size:23px;line-height:1.35;padding:18px 22px;min-height:70px"></div>
+  <div id="ab" class="a" style="left:34px;top:300px;width:700px;color:#17302d;font-size:22px;line-height:1.4" data-t="5.4" data-dy="12">
+   <b>Plan: five tasks on your PC</b><br><span style="color:#4b6b67">build · check the QNX guest · capture · analyse · summarise.<br>Sending the mission to CereX.</span></div>
+ </div>`;
+ this.msg='Cross-build the QNX timing probe, run it on the QNX 8.0 guest with and without an 80 ms delay, and tell me whether the delay is detected.';
+},upd(r,t){reveal(r,t);const n=Math.floor(cl((t-1)/3.6)*this.msg.length);R('ub').textContent=this.msg.slice(0,n)+(n<this.msg.length&&t>1?'▌':'');R('ub').style.opacity=t>.9?1:0}};
+
+/* ---------- S5 plan ---------- */
+SC.S5={dur:11,cap:['The plan becomes five sandboxed tasks.','The doctor sizes the work to this machine. Each agent may only call tools the owner allowed.'],build(r){
+ let h=chrome(this,'The plan','Real mission file','real',this.cap)+'<div class="h2" data-t=".1">Five agents, one dependency graph.</div>';
+ const N=[['toolchain_build','CX-qnx_timi-01','qnx-build',40,170],['guest_check','CX-qnx_timi-02','qnx-guest info',40,330],['guest_run','CX-qnx_timi-03','qnx-guest run',290,250],['analyse','CX-qnx_timi-04','python3 report.py',540,170],['summarize','CX-qnx_timi-05','python3',540,330]];
+ N.forEach((n,i)=>{h+=`<div class="card" style="left:${n[3]}px;top:${n[4]}px;width:215px;height:112px" data-t="${.8+i*.7}" data-dy="12"><div class="a" style="left:16px;top:12px;font-size:21px;font-weight:700;color:#5eead4">${n[0]}</div><div class="a mono" style="left:16px;top:46px;font-size:14px;color:#8fb3af">${n[1]}</div><div class="a mono" style="left:16px;top:74px;font-size:15px;color:#fde68a">${n[2]}</div></div>`});
+ h+=`<div id="s5l" class="a" style="left:0;top:0;width:1280px;height:720px"></div>
+ <div class="card" style="left:800px;top:100px;width:440px;height:230px" data-t="1.2" data-dy="12"><div class="a" style="left:22px;top:14px;font-size:22px;font-weight:700">Allowed on this PC</div>
+  <span class="chip" style="left:22px;top:60px;width:130px;height:38px;font-size:17px">qnx-build</span><span class="chip" style="left:162px;top:60px;width:130px;height:38px;font-size:17px">qnx-guest</span><span class="chip" style="left:302px;top:60px;width:110px;height:38px;font-size:17px">python3</span>
+  <div class="a" style="left:22px;top:120px;font-size:15px;color:#8fb3af;line-height:1.4;width:390px;white-space:normal">Narrow tools the owner wrote: one builds, one talks to the local QNX guest with two fixed actions.</div>
+  <div class="a" style="left:22px;top:174px;font-size:17px"><span class="red">never permitted:</span> <span class="mono gry">shell · ssh · sudo</span></div></div>
+ <div class="card" style="left:800px;top:350px;width:440px;height:222px" data-t="3.4" data-dy="12"><div class="a" style="left:22px;top:14px;font-size:22px;font-weight:700">Doctor <span class="gry" style="font-weight:400;font-size:16px">(read-only)</span></div>
+  <div class="a mono" style="left:22px;top:60px;font-size:17px;line-height:1.7;color:#cfe9e5">logical CPUs        6<br>RAM / CPU load      unavailable<br>recommended workers <b class="grn">1</b></div>
+  <div class="a" style="left:22px;top:160px;font-size:15px;color:#8fb3af;width:390px;white-space:normal;line-height:1.35">No psutil on this VPS, so the guard stays conservative and runs the agents one after another.</div></div>`;
+ r.innerHTML=h;
+ const s=svgEl(R('s5l'),1280,720);sv(s,'defs',{}).innerHTML='<marker id="ar" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#2dd4bf"/></marker>';
+ [[255,226,290,290,2.4],[255,386,290,324,2.7],[505,306,540,236,3.4],[647,282,647,330,3.8]].forEach((a,i)=>{const l=sv(s,'line',{x1:a[0],y1:a[1],x2:a[2],y2:a[3],stroke:'#2dd4bf','stroke-width':2.5,'marker-end':'url(#ar)'});l.dataset.t=a[4];l.dataset.d=.5});
+},upd(r,t){reveal(r,t)}};
+
+/* ---------- S6 task log replay (real events and real output lines) ---------- */
+const AG=[['toolchain_build','CX-qnx_timi-01',1.5,3.0,'0.7 s',['repo commit: 85617c5','toolchain: 12.2.0,gcc_ntox86_64 (default)','qcc -Vgcc_ntox86_64 -O2 -std=c11 -Wall -Wextra -Werror -o timing-probe-qnx probe.c','ELF 64-bit LSB pie executable, x86-64, ... interpreter /usr/lib/ldqnx-64.so.2','sha256: f7d8670cbed3eeac']],
+ ['guest_check','CX-qnx_timi-02',4.6,6.0,'1.9 s',['QNX cerex-qnx 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64','CPU:X86_64 Release:8.0.0  FreeMem:860MB/1023MB','Processes: 22, Threads: 116']],
+ ['guest_run','CX-qnx_timi-03',7.4,11.0,'6.2 s',['baseline captured: 21 lines','injected captured: 21 lines (80 ms delay at sample 8)']],
+ ['analyse','CX-qnx_timi-04',12.2,13.4,'0.5 s',['verdict: injection_detected | report.py exit 0','expected first miss: sample 8 | observed: sample 8','target: qnx-8 | cycle counter 2810512762 Hz','baseline max lateness: 9052 us | budget 30000 us']],
+ ['summarize','CX-qnx_timi-05',15.0,15.6,'0.1 s',['QNX timing loop: injection_detected','input digests: baseline cb0bc3864f70 | injected 837bb2a9a1df']]];
+SC.S6={dur:22,cap:['Five agents ran the whole loop.','Build with qcc, check the QNX guest, capture, analyse, summarise: 9.4 seconds, one worker, no shell.'],build(r){
+ let h=chrome(this,'CereX task log','Recorded CereX events, edited for length','rec',this.cap);
+ h+=`<div class="card" style="left:40px;top:70px;width:520px;height:490px" data-t=".2"><div class="a" style="left:24px;top:14px;font-size:20px;font-weight:700;color:#e6f4f1">CereX task log</div><div class="a mono gry" style="left:24px;top:42px;font-size:13px">mission qnx_timing_loop · owner LLM: placeholder</div><div id="rows" class="a" style="left:0;top:76px;width:520px;height:410px"></div></div>
+ <div class="card" style="left:590px;top:70px;width:650px;height:490px" data-t=".4"><div id="ohd" class="a mono" style="left:24px;top:16px;font-size:17px;color:#5eead4">agent output</div><div class="a" style="left:0;top:50px;right:0;height:1px;background:#17403f"></div><div id="out" class="a" style="left:0;top:64px;width:650px;height:420px"></div></div>`;
+ r.innerHTML=h;
+ const rows=R('rows');AG.forEach((a,i)=>{const d=document.createElement('div');d.className='row';d.style.top=(i*80)+'px';d.innerHTML=`<div class="a" style="left:24px;top:10px;font-size:21px;font-weight:700" id="rn${i}">${a[0]}</div><div class="a mono gry" style="left:24px;top:42px;font-size:14px">${a[1]}</div><div id="rs${i}" class="pill d" style="right:24px;top:20px;font-size:16px;padding:5px 14px">pending</div><div id="rt${i}" class="a mono gry" style="right:150px;top:26px;font-size:15px"></div>`;rows.appendChild(d)});
+ this.ol=[];
+},upd(r,t){reveal(r,t);
+ let cur=-1;
+ AG.forEach((a,i)=>{const st=R('rs'+i),tm=R('rt'+i);
+  if(t>=a[3]){st.className='pill g';st.textContent='completed';tm.textContent=a[4]}
+  else if(t>=a[2]){st.className='pill c';st.textContent='running';tm.textContent='';}
+  else{st.className='pill d';st.textContent='pending';tm.textContent=''}
+  if(t>=a[2])cur=i});
+ const out=R('out');out.innerHTML='';
+ if(cur>=0){const a=AG[cur];R('ohd').textContent=a[1]+'  '+a[0];
+  a[5].forEach((l,k)=>{const lt=a[3]+0.15+k*0.38;if(t>=lt){const e=document.createElement('div');e.className='ln';e.style.top=(k*38)+'px';e.style.opacity=ap(t,lt,.3);e.textContent=l;if(/injection_detected/.test(l))e.style.color='#4ade80';out.appendChild(e)}})}
+ else R('ohd').textContent='agent output';
+ if(t>=16.5){const e=document.createElement('div');e.className='ln';e.style.cssText='left:24px;top:360px;color:#5eead4;opacity:'+ap(t,16.5,.5);e.textContent='mission completed · 9.4 s · recommended workers: 1';out.appendChild(e)}
+}};
+
+/* ---------- S7 real footage overlay (footage is composited by ffmpeg beneath) ---------- */
+const CKL=[[2.4,'Doctor: one worker fits'],[7.8,'qcc builds a QNX ELF'],[9.6,'QNX 8.0 guest answers'],[15.6,'Both captures taken'],[16.6,'Verdict: injection_detected']];
+SC.S7={dur:23.07,build(r){
+ let h=chrome(this,'Real run','Screen recording · QNX 8.0 guest (virtual)','real',null)+`<div id="s7w" class="a" style="left:18px;top:62px;width:944px;height:531px;border-radius:10px;border:2px solid #2a5b5b;box-shadow:0 0 0 1px #0b2a2a"></div>
+ <div class="a" style="left:984px;top:70px;width:262px;font-size:18px;font-weight:700;color:#e6f4f1" data-t=".4">What you are seeing</div>`;
+ CKL.forEach((c,i)=>{h+=`<div id="ck${i}" class="a" style="left:984px;top:${112+i*56}px;width:270px;font-size:17px;color:#9fc4bf;opacity:.0"><span id="cm${i}" class="mono" style="color:#3c6e6e">○</span>&nbsp; ${c[1]}</div>`});
+ h+=`<div id="capA" class="capb"><div class="bar"></div><div class="h" id="c7h"></div><div class="s" id="c7s"></div></div>`;
+ r.innerHTML=h;
+},upd(r,t){reveal(r,t);
+ CKL.forEach((c,i)=>{const e=R('ck'+i),m=R('cm'+i);e.style.opacity=ap(t,.6+i*.1,.4)*.9;if(t>=c[0]){m.textContent='✓';m.style.color='#4ade80';e.style.color='#e6f4f1'}else{m.textContent='○';m.style.color='#3c6e6e';e.style.color='#9fc4bf'}});
+ let c=['This part is a real run.','Terminal recording of CereX core 0.4.1 on the VPS that hosts the QNX 8.0 guest.'];
+ if(t>=2.4)c=['Doctor: one worker fits this busy VPS.','Read-only check of CPU, RAM and disk before any agent starts.'];
+ if(t>=6.2)c=['Five CereX agents, allowlisted tools only.','Build with qcc, check the guest, capture, analyse, summarise.'];
+ if(t>=16.6)c=['Real QNX 8.0 results.','ELF with the QNX interpreter, guest QNX 8.0.0 x86_64, injection_detected at sample 8.'];
+ R('c7h').textContent=c[0];R('c7s').textContent=c[1];R('capA').style.opacity=ap(t,.3,.4)}};
+SC.S7bg={dur:1,build(r){R('S7bg').innerHTML=''},upd(){}};
+
+/* ---------- S8 detection chart with the real captures ---------- */
+const BASE=[2.189,1.269,4.973,0.638,6.136,9.052,0.926,0.664,2.962,0.852,1.101,0.776,3.005,0.968,0.869,0.823,0.759,2.699,1.891,0.588];
+const INJ=[1.137,2.293,0.494,0.852,0.809,0.531,0.588,84.316,74.437,64.473,54.512,44.552,34.584,24.621,14.660,4.691,1.982,1.948,5.728,0.417];
+function chart(par,x,y,w,h,data,name,sub,t0){
+ const g=document.createElement('div');g.className='a';g.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${h+60}px`;par.appendChild(g);
+ g.innerHTML=`<div class="a" style="left:0;top:0;font-size:21px;font-weight:700">${name}</div><div class="a gry" style="left:0;top:28px;font-size:15px">${sub}</div>`;
+ const s=svgEl(g,w,h+60,'top:78px');const ymax=90,px0=44,pw=w-px0-6,ph=h-30;
+ const Y=v=>ph-ph*v/ymax;
+ [0,30,60,90].forEach(v=>{sv(s,'line',{x1:px0,y1:Y(v),x2:px0+pw,y2:Y(v),stroke:'#17403f','stroke-width':1});const tx=sv(s,'text',{x:px0-8,y:Y(v)+5,'text-anchor':'end',fill:'#7fa7a3','font-size':13,'font-family':'DejaVu Sans Mono'});tx.textContent=v});
+ const yl=sv(s,'text',{x:2,y:-16,fill:'#7fa7a3','font-size':13,'font-family':'DejaVu Sans Mono'});yl.textContent='ms late';
+ const bw=pw/data.length;const bars=data.map((v,i)=>{const b=sv(s,'rect',{x:px0+i*bw+bw*.16,width:bw*.68,y:ph,height:0,rx:2,fill:v>30?'#f87171':'#2dd4bf'});return b});
+ sv(s,'line',{x1:px0,y1:Y(30),x2:px0+pw,y2:Y(30),stroke:'#fbbf24','stroke-width':2,'stroke-dasharray':'7 5'});
+ const bl=sv(s,'text',{x:px0+pw-4,y:Y(30)-8,'text-anchor':'end',fill:'#fbbf24','font-size':14,'font-family':'DejaVu Sans Mono'});bl.textContent='30 ms budget';
+ for(let i=0;i<data.length;i+=1){if((i+1)%5==0||i==0){const tx=sv(s,'text',{x:px0+i*bw+bw/2,y:ph+18,'text-anchor':'middle',fill:'#7fa7a3','font-size':12,'font-family':'DejaVu Sans Mono'});tx.textContent=i+1}}
+ const xl=sv(s,'text',{x:px0+pw/2,y:ph+38,'text-anchor':'middle',fill:'#7fa7a3','font-size':13,'font-family':'DejaVu Sans Mono'});xl.textContent='sample';
+ return {bars,Y,ph,upd(t){bars.forEach((b,i)=>{const a=ap(t,t0+i*.09,.35);const hh=Math.max(1.5,(ph-Y(data[i]))*a);b.setAttribute('height',hh);b.setAttribute('y',ph-hh)})}}}
+SC.S8={dur:14,cap:['A known delay is injected and must be found.','If the baseline already breaks the budget, the reporter says inconclusive instead of claiming a detection.'],build(r){
+ r.innerHTML=chrome(this,'How it detects','Real capture data · QNX 8.0 guest','real',this.cap)+'<div class="h2" data-t=".1">20 wake-ups every 10 ms. Then one 80 ms stall.</div><div id="cv" class="a" style="left:0;top:0;width:1280px;height:720px"></div>';
+ const cv=R('cv');this.c1=chart(cv,40,132,560,270,BASE,'Baseline','all 20 samples inside the budget',1.2);this.c2=chart(cv,680,132,560,270,INJ,'Injected: 80 ms delay at sample 8','first budget miss at sample 8 = expected',3.2);
+ r.insertAdjacentHTML('beforeend',`
+ <div class="pill g" style="left:40px;top:520px" data-t="4.2">baseline max 9.05 ms</div>
+ <div class="pill r" style="left:680px;top:520px" data-t="6.2">miss at sample 8 (84.3 ms)</div>
+ <div class="pill g" style="left:956px;top:520px;font-size:21px" data-t="8.2">injection_detected</div>
+ <div class="pill d" style="left:40px;top:568px;font-size:15px" data-t="10">otherwise: inconclusive, never a false pass</div>`);
+},upd(r,t){reveal(r,t);this.c1.upd(t);this.c2.upd(t)}};
+
+/* ---------- S9 results ---------- */
+SC.S9={dur:14,cap:['Detected on QNX 8.0, and honest when it cannot be.','Virtual guest (QEMU, no KVM): the numbers show the workflow works, not hardware latency.'],build(r){
+ r.innerHTML=chrome(this,'Results','Measured · virtual guest','real',this.cap)+`
+ <div class="card gr" style="left:40px;top:80px;width:575px;height:210px" data-t=".4" data-dy="14"><div class="a gry mono" style="left:24px;top:18px;font-size:15px">verdict (recorded CereX run)</div><div class="a mono" style="left:24px;top:48px;font-size:46px;font-weight:700;color:#4ade80">injection_detected</div><div class="a" style="left:24px;top:116px;font-size:21px;color:#d7ece8">80 ms delay found at sample 8</div><div class="a" style="left:24px;top:152px;font-size:17px;color:#8fb3af">QNX 8.0.0 x86pc x86_64 · qcc 12.2.0 build</div></div>
+ <div class="card" style="left:665px;top:80px;width:575px;height:210px" data-t="1.4" data-dy="14"><div class="a gry mono" style="left:24px;top:18px;font-size:15px">one request → one verdict</div><div class="a" style="left:24px;top:44px;font-size:78px;font-weight:700;color:#5eead4"><span id="cnt">0.0</span><span style="font-size:36px"> s</span></div><div class="a" style="left:24px;top:142px;font-size:21px;color:#d7ece8">five agents, one worker, no shell</div><div class="a" style="left:24px;top:174px;font-size:17px;color:#8fb3af">build, boot check, capture, analyse, summarise</div></div>
+ <div class="card" style="left:40px;top:310px;width:575px;height:240px" data-t="2.4" data-dy="14"><div class="a gry mono" style="left:24px;top:18px;font-size:15px">earlier: 14 baseline/injected pairs, same guest</div><div id="bars" class="a" style="left:24px;top:56px;width:527px;height:44px"></div><div class="a" style="left:24px;top:116px;font-size:23px;font-weight:700"><span class="grn">10 detected</span> · <span class="amb">4 inconclusive</span></div><div class="a" style="left:24px;top:154px;font-size:17px;color:#8fb3af;line-height:1.4;width:527px;white-space:normal">The 4 are runs where host noise broke the baseline. The reporter rejected them. All 14 are listed in the repo.</div></div>
+ <div class="card" style="left:665px;top:310px;width:575px;height:240px" data-t="3.4" data-dy="14"><div class="a gry mono" style="left:24px;top:18px;font-size:15px">evidence in the repo</div><div class="a mono" style="left:24px;top:52px;font-size:16px;line-height:1.75;color:#cfe9e5">baseline  sha256 cb0bc3864f70…<br>injected  sha256 837bb2a9a1df…<br>cycle counter 2810512762 Hz (QNX)<br>mission log + 5 agent outputs</div><div class="a mono teal" style="left:24px;top:182px;font-size:15px">evidence/cerex-qnx-loop/</div></div>`;
+ const b=R('bars'),sv2=svgEl(b,527,44);for(let i=0;i<14;i++){const bad=[2,3,8,12].includes(i);sv(sv2,'rect',{x:i*37.9,y:0,width:33,height:44,rx:5,fill:bad?'#4a3710':'#0f3d24',stroke:bad?'#fbbf24':'#4ade80','stroke-width':2,'stroke-dasharray':bad?'5 4':'0'})}
+},upd(r,t){reveal(r,t);R('cnt').textContent=(9.4*ap(t,1.8,2.2)).toFixed(1)}};
+
+/* ---------- S10 why + end ---------- */
+SC.S10={dur:14,build(r){
+ const T=[['Repeatable','The same loop and parameters every time, not hand-copied captures.','↻'],['Evidence','SHA-256 digests and the QNX marker with every verdict. Weak data is inconclusive.','✓'],['Safe on your PC','Allowlisted tools in a sandbox with caps. The doctor sizes the agent count.','▣'],['Your LLM','No new model and no new IDE. Works with the AI you already use.','✦']];
+ let h=chrome(this,'Why it matters',null,null,null)+'<div class="h2" data-t=".1">Why it matters for QNX teams</div>';
+ T.forEach((x,i)=>{h+=`<div class="card" style="left:${40+i*303}px;top:140px;width:283px;height:228px" data-t="${.7+i*.6}" data-dy="14"><div class="a mono teal" style="left:22px;top:14px;font-size:44px">${x[2]}</div><div class="a" style="left:22px;top:76px;font-size:25px;font-weight:700">${x[0]}</div><div class="a" style="left:22px;top:114px;font-size:16px;color:#a9cbc7;line-height:1.4;width:240px;white-space:normal">${x[1]}</div></div>`});
+ h+=`<div class="card" style="left:40px;top:392px;width:1200px;height:150px" data-t="4"><div class="a amb" style="left:24px;top:14px;font-size:18px;font-weight:700">Honest scope</div>
+  <div class="a" style="left:24px;top:46px;font-size:17px;line-height:1.55;color:#cfe9e5;white-space:normal;width:1150px">• The guest is virtual (QEMU software emulation, no KVM): the numbers are not hardware latency. Only x86_64 was built and run.<br>• CereX core is a separate developer prototype (private repo); its run output is in this repo. Next: aarch64 and a KVM or hardware run.</div></div>
+ <div class="a" style="left:40px;top:572px;width:1200px;text-align:center" data-t="6"><div style="font-size:54px;font-weight:700;letter-spacing:-1px">CereX <span class="teal">×</span> QNX</div><div class="mono teal" style="font-size:21px;margin-top:8px">github.com/sahamgorengancuan-prog/cerex-qnx-timing-lab · MIT</div></div>`;
+ r.innerHTML=h;
+},upd(r,t){reveal(r,t)}};
+
+/* ---------- driver ---------- */
+const built={};
+window.setT=function(name,t){
+ document.body.classList.toggle('ov',name==='S7');
+ const key=name==='S7bg'?'S7bg':name;
+ document.querySelectorAll('.scene').forEach(e=>{e.style.display='none'});
+ const host=R(name==='S7bg'?'S7':name);host.style.display='block';host.style.opacity=1;
+ const sc=SC[key];
+ if(name==='S7bg'){host.innerHTML='<div class="crumb">CereX / <b>Real run</b></div>';built.S7=false;host.dataset.bg=1;return}
+ if(!built[name]||host.dataset.bg){host.innerHTML='';host.dataset.bg='';sc.build(host);built[name]=true}
+ sc.upd(host,t)};
+</script></body></html>

@@ -1,0 +1,14 @@
+{"t": 0.02, "handle": "CX-qnx_timi-01", "agent": "toolchain_build", "status": "running"}
+{"t": 0.02, "handle": "CX-qnx_timi-02", "agent": "guest_check", "status": "pending"}
+{"t": 0.02, "handle": "CX-qnx_timi-03", "agent": "guest_run", "status": "pending"}
+{"t": 0.02, "handle": "CX-qnx_timi-04", "agent": "analyse", "status": "pending"}
+{"t": 0.02, "handle": "CX-qnx_timi-05", "agent": "summarize", "status": "pending"}
+{"t": 0.69, "handle": "CX-qnx_timi-01", "agent": "toolchain_build", "status": "completed"}
+{"t": 0.7, "handle": "CX-qnx_timi-02", "agent": "guest_check", "status": "running"}
+{"t": 2.55, "handle": "CX-qnx_timi-02", "agent": "guest_check", "status": "completed"}
+{"t": 2.56, "handle": "CX-qnx_timi-03", "agent": "guest_run", "status": "running"}
+{"t": 8.72, "handle": "CX-qnx_timi-03", "agent": "guest_run", "status": "completed"}
+{"t": 8.76, "handle": "CX-qnx_timi-04", "agent": "analyse", "status": "running"}
+{"t": 9.24, "handle": "CX-qnx_timi-04", "agent": "analyse", "status": "completed"}
+{"t": 9.24, "handle": "CX-qnx_timi-05", "agent": "summarize", "status": "running"}
+{"t": 9.37, "handle": "CX-qnx_timi-05", "agent": "summarize", "status": "completed"}

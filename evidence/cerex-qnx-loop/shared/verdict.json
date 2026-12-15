@@ -1,0 +1,36 @@
+{
+  "result": "injection_detected",
+  "expected_first_miss": 8,
+  "observed_first_miss": 8,
+  "baseline": {
+    "target_reported_by_probe": "qnx-8",
+    "capture_sha256": "cb0bc3864f703e7fe21d226c9d79cf45aad77d406b2b8628fc38e418abaf1cf1",
+    "sample_count": 20,
+    "period_us": 10000.0,
+    "jitter_budget_us": 30000,
+    "p95_lateness_us": 6135.729,
+    "max_lateness_us": 9052.02,
+    "first_budget_miss": null,
+    "budget_miss_count": 0,
+    "injected_delay": null,
+    "qnx_cycle_frequency_hz": 2810512762,
+    "result": "pass"
+  },
+  "injected": {
+    "target_reported_by_probe": "qnx-8",
+    "capture_sha256": "837bb2a9a1dfaaa4f56c92c6186b3203531ef9cb96e2626cec7248e6e310826b",
+    "sample_count": 20,
+    "period_us": 10000.0,
+    "jitter_budget_us": 30000,
+    "p95_lateness_us": 74437.253,
+    "max_lateness_us": 84316.293,
+    "first_budget_miss": 8,
+    "budget_miss_count": 6,
+    "injected_delay": {
+      "sample": 8,
+      "duration_us": 80000.0
+    },
+    "qnx_cycle_frequency_hz": 2810512762,
+    "result": "miss"
+  }
+}
